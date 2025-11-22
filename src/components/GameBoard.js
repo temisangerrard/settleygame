@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Home,
   User,
-  Gamepad2,
+  Settings,
   ArrowLeftCircle,
   LogOut,
   LayoutDashboard,
@@ -289,6 +289,20 @@ export default function GameBoard() {
       return () => clearInterval(interval);
     }
   }, [sessionCooldown]);
+
+  // Handle click outside notifications to close
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (showNotifications && !event.target.closest('.notification-panel') && !event.target.closest('button[aria-label="Notifications"]')) {
+        setShowNotifications(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showNotifications]);
 
   const movePlayer = (steps) => {
     const updatedPlayers = [...players];
@@ -897,13 +911,13 @@ export default function GameBoard() {
       case "game":
         return (
           <>
-            <div className="relative -mt-[270px] scale-[0.5] sm:-mt-0 sm:scale-[1] lg:-mt-0 !w-[720px] !h-[960px] lg:!w-[960px] lg:!h-[720px] bg-gradient-to-br from-blue-100 to-purple-200 rounded-2xl shadow-2xl overflow-hidden mb-8">
+            <div className="relative -mt-[270px] scale-[0.5] sm:-mt-0 sm:scale-[1] lg:-mt-0 !w-[720px] !h-[960px] lg:!w-[960px] lg:!h-[720px] bg-gradient-to-br from-blue-100 to-purple-200 dark:from-gray-800 dark:to-gray-700 rounded-2xl shadow-2xl overflow-hidden mb-8">
               {boardSpaces.map((space) => {
                 const { left, top } = getCoordinates(space.id, boardSize);
                 return (
                   <motion.div
                     key={space.id}
-                    className={`absolute w-[120px] h-[120px] ${space.color} border border-gray-300 flex flex-col items-center justify-center property-space rounded-lg cursor-pointer`}
+                    className={`absolute w-[120px] h-[120px] ${space.color} border border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center property-space rounded-lg cursor-pointer`}
                     style={{ left: `${left}px`, top: `${top}px` }}
                     onClick={() => handleBoardSpaceClick(space)}
                   >
@@ -911,7 +925,7 @@ export default function GameBoard() {
                       {space.icon}
                       {space.type === "property" ? (
                         <button
-                          className="mt-1 text-xs text-gray-700 underline focus:outline-none"
+                          className="mt-1 text-xs text-gray-700 dark:text-gray-200 underline focus:outline-none"
                           onClick={(e) => {
                             e.stopPropagation();
                             handlePropertyClick(space);
@@ -921,7 +935,7 @@ export default function GameBoard() {
                           {space.name}
                         </button>
                       ) : (
-                        <span className="text-xs mt-1 text-gray-700">
+                        <span className="text-xs mt-1 text-gray-700 dark:text-gray-200">
                           {space.name || space.type}
                         </span>
                       )}
@@ -962,7 +976,7 @@ export default function GameBoard() {
                 <div className="absolute top-1/3 lg:top-[40%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[450px] h-[150px] lg:w-[600px] z-[100]">
                   <div className="grid grid-cols-2 gap-6 w-full h-full">
                     <motion.div
-                      className='bg-blue-100 text-gray-800  p-6 rounded-lg shadow-xl flex flex-col items-center justify-center cursor-pointer'
+                      className='bg-blue-100 dark:bg-blue-900 text-gray-800 dark:text-white p-6 rounded-lg shadow-xl flex flex-col items-center justify-center cursor-pointer'
                       whileHover={{ scale: 1.05 }}
                     >
                       <FaHome className='text-4xl mb-2' />
@@ -970,7 +984,7 @@ export default function GameBoard() {
                       <p className='text-center'>Buy and collect rent</p>
                     </motion.div>
                     <motion.div
-                      className='bg-yellow-100 text-gray-800  p-6 rounded-lg shadow-xl flex flex-col items-center justify-center cursor-pointer'
+                      className='bg-yellow-100 dark:bg-yellow-900 text-gray-800 dark:text-white p-6 rounded-lg shadow-xl flex flex-col items-center justify-center cursor-pointer'
                       whileHover={{ scale: 1.05 }}
                     >
                       <FaDice className='text-4xl mb-2' />
@@ -978,7 +992,7 @@ export default function GameBoard() {
                       <p className='text-center'>Take risks for rewards</p>
                     </motion.div>
                     <motion.div
-                      className='bg-green-100 text-gray-800  p-6 rounded-lg shadow-xl flex flex-col items-center justify-center cursor-pointer'
+                      className='bg-green-100 dark:bg-green-900 text-gray-800 dark:text-white p-6 rounded-lg shadow-xl flex flex-col items-center justify-center cursor-pointer'
                       whileHover={{ scale: 1.05 }}
                       onClick={handleSecondaryMarketOpen}
                     >
@@ -987,7 +1001,7 @@ export default function GameBoard() {
                       <p className='text-center'>Trade tokens with players</p>
                     </motion.div>
                     <motion.div
-                      className='bg-red-100 text-gray-800  p-6 rounded-lg shadow-xl flex flex-col items-center justify-center cursor-pointer'
+                      className='bg-red-100 dark:bg-red-900 text-gray-800 dark:text-white p-6 rounded-lg shadow-xl flex flex-col items-center justify-center cursor-pointer'
                       whileHover={{ scale: 1.05 }}
                     >
                       <FaExclamationTriangle className='text-4xl mb-2' />
@@ -1007,6 +1021,9 @@ export default function GameBoard() {
             user={players[currentPlayerIndex]}
             onBack={() => setCurrentPage("game")}
             properties={properties}
+            turnsRemaining={turnsRemaining}
+            sessionCooldown={sessionCooldown}
+            canPlay={canPlay}
           />
         );
       case "dashboard":
@@ -1052,11 +1069,12 @@ export default function GameBoard() {
 
   // Settings modal state and handlers
   const [showSettings, setShowSettings] = useState(false);
-  
+  const [showNotifications, setShowNotifications] = useState(false);
+
   const handleSettingsClick = () => {
     setShowSettings(true);
   };
-  
+
   const handleNotificationClick = () => {
     // Mark notifications as read
     const updatedGameState = {...gameState};
@@ -1070,9 +1088,46 @@ export default function GameBoard() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-8 relative">
-      {/* Enhanced Game Header */}
-      <div className="w-full max-w-6xl mb-4">
+    <div className="fixed inset-0 w-full h-full bg-gradient-to-br from-indigo-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-gray-800 dark:to-slate-900 overflow-hidden m-0 p-0">
+      <div className="flex flex-col items-center justify-center min-h-screen p-8 relative overflow-auto">
+      {/* Playful floating elements - distributed across full viewport */}
+      <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
+        {/* Top left quadrant */}
+        <div className="absolute top-[5%] left-[5%] w-32 h-32 bg-gradient-to-br from-yellow-400 to-orange-400 rounded-2xl rotate-12 opacity-20 animate-pulse"></div>
+        <div className="absolute top-[15%] left-[15%] w-24 h-24 bg-gradient-to-br from-blue-400 to-cyan-400 rounded-full opacity-25 animate-bounce" style={{ animationDelay: '1s' }}></div>
+
+        {/* Top right quadrant */}
+        <div className="absolute top-[5%] right-[5%] w-28 h-28 bg-gradient-to-br from-green-400 to-emerald-400 rounded-2xl -rotate-12 opacity-30 animate-pulse" style={{ animationDelay: '1.5s' }}></div>
+        <div className="absolute top-[20%] right-[15%] w-20 h-20 bg-gradient-to-br from-indigo-400 to-blue-400 rounded-full opacity-35 animate-bounce" style={{ animationDelay: '0.5s' }}></div>
+
+        {/* Bottom left quadrant */}
+        <div className="absolute bottom-[5%] left-[5%] w-36 h-36 bg-gradient-to-br from-cyan-400 to-teal-400 rounded-xl rotate-45 opacity-25 animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute bottom-[15%] left-[20%] w-28 h-28 bg-gradient-to-br from-orange-400 to-amber-400 rounded-full opacity-25 animate-bounce" style={{ animationDelay: '0.8s' }}></div>
+
+        {/* Bottom right quadrant */}
+        <div className="absolute bottom-[5%] right-[5%] w-32 h-32 bg-gradient-to-br from-lime-400 to-green-400 rounded-2xl rotate-12 opacity-20 animate-pulse" style={{ animationDelay: '0.3s' }}></div>
+        <div className="absolute bottom-[20%] right-[15%] w-24 h-24 bg-gradient-to-br from-sky-400 to-blue-400 rounded-full opacity-30 animate-bounce" style={{ animationDelay: '1.2s' }}></div>
+
+        {/* Middle left */}
+        <div className="absolute top-[40%] left-[8%] w-28 h-28 bg-gradient-to-br from-emerald-400 to-green-400 rounded-xl -rotate-12 opacity-25 animate-pulse" style={{ animationDelay: '1.8s' }}></div>
+
+        {/* Middle right */}
+        <div className="absolute top-[50%] right-[8%] w-32 h-32 bg-gradient-to-br from-yellow-400 to-orange-400 rounded-full opacity-30 animate-bounce" style={{ animationDelay: '0.6s' }}></div>
+
+        {/* Center patterns */}
+        <div className="absolute top-[30%] left-[35%] w-40 h-40 border-4 border-blue-200 rounded-full opacity-20 animate-spin" style={{ animationDuration: '20s' }}></div>
+        <div className="absolute top-[55%] left-[25%] w-36 h-36 border-4 border-cyan-200 rounded-xl rotate-45 opacity-15 animate-pulse"></div>
+        <div className="absolute top-[35%] right-[30%] w-32 h-32 border-4 border-green-200 rounded-full opacity-20 animate-spin" style={{ animationDuration: '25s' }}></div>
+      </div>
+
+      <div className="relative z-10 flex flex-col items-center justify-center w-full">
+      {/* Settley Logo - Aligned with board width */}
+      <div className="w-[720px] lg:w-[960px] mb-4">
+        <h1 className="text-4xl md:text-5xl mt-6 text-gray-800 dark:text-white settley-brand">Settley.</h1>
+      </div>
+
+      {/* Game Header - Matches board width */}
+      <div className="w-[720px] lg:w-[960px] mb-6">
         <GameHeader
           player={players[currentPlayerIndex]}
           gameState={gameState}
@@ -1081,13 +1136,16 @@ export default function GameBoard() {
           canPlay={canPlay}
           onSettingsClick={handleSettingsClick}
           onNotificationClick={handleNotificationClick}
+          showNotifications={showNotifications}
+          setShowNotifications={setShowNotifications}
         />
       </div>
-      <h1 className="text-5xl mb-8 text-gray-800 settley-brand">Settley.</h1>
 
-      <div className='flex flex-col xl:flex-row w-auto xl:gap-[50px] xl:items-center'>
-        <div>
-          {renderCurrentPage()}</div>
+      {/* Game Board Wrapper - Matches logo and header width */}
+      <div className="w-[720px] lg:w-[960px]">
+        <div className='flex flex-col xl:flex-row w-full xl:gap-[50px] xl:items-center'>
+          <div className="w-full">
+            {renderCurrentPage()}</div>
 
         <div className='w-fit mx-auto -mt-[200px] flex flex-col gap-5 sm:-mt-0'>
           {/* Only show dice on game page */}
@@ -1098,33 +1156,92 @@ export default function GameBoard() {
           <div className='flex justify-center space-x-8'>
             <button
               onClick={() => togglePage("profile")}
-              className={`p-2 rounded-full ${currentPage === "profile" ? "bg-blue-500 text-white" : "bg-gray-200"}`}
+              className={`p-2 rounded-full ${currentPage === "profile" ? "bg-blue-500 text-white" : "bg-gray-200 dark:bg-gray-700"}`}
             >
-              <User size={24} />
+              <User size={24} className="dark:text-white" />
             </button>
             <button
-              onClick={() => togglePage("dashboard")}
-              className={`p-2 rounded-full ${currentPage === "dashboard" ? "bg-blue-500 text-white" : "bg-gray-200"}`}
+              onClick={() => togglePage("profile")}
+              className={`p-2 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600`}
             >
-              <Gamepad2 size={24} />
+              <Settings size={24} className="dark:text-white" />
             </button>
-            <button onClick={() => navigate("/landing")}>
-              <LayoutDashboard />
+            <button onClick={() => navigate("/landing")} className="p-2 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600">
+              <LayoutDashboard size={24} className="dark:text-white" />
             </button>
           </div>
 
           {/* Only show dice messages on game page */}
           {currentPage === "game" && diceRolling && (
-            <div className='text-2xl font-bold text-gray-800 mb-4 animate-bounce'>
+            <div className='text-2xl font-bold text-gray-800 dark:text-white mb-4 animate-bounce'>
               Rolling...
             </div>
           )}
           {currentPage === "game" && !diceRolling && diceValue > 0 && (
-            <div className='text-3xl font-bold text-gray-800 mb-4'>
+            <div className='text-3xl font-bold text-gray-800 dark:text-white mb-4'>
               You rolled a {diceValue}!
             </div>
           )}
+
+          {/* Event Card - Below dice roll message */}
+          {currentPage === "game" && (
+            <AnimatePresence>
+              {showEventCard && currentCardType && (
+                <motion.div
+                  initial={{ y: -20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: -20, opacity: 0 }}
+                  transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                  className="max-w-sm w-full mt-4"
+                >
+                  <EventCard
+                    card={currentCardType}
+                    onFlip={() => handleCardAction(currentCardType)}
+                    onClose={() => setShowEventCard(false)}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          )}
+
+          {/* Notifications Panel - Below event card */}
+          {currentPage === "game" && (
+            <AnimatePresence>
+              {showNotifications && (
+                <motion.div
+                  className="notification-panel bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 w-80 max-h-96 overflow-y-auto mt-4"
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <div className="p-3 border-b border-gray-200 dark:border-gray-700">
+                    <h3 className="font-bold text-gray-800 dark:text-white">Notifications</h3>
+                  </div>
+                  <div className="p-2">
+                    {gameState?.gameEvents && gameState.gameEvents.length > 0 ? (
+                      gameState.gameEvents.map((event, index) => (
+                        <div
+                          key={event.id || index}
+                          className={`p-2 mb-1 rounded-md ${event.read ? 'bg-gray-50 dark:bg-gray-700' : 'bg-blue-50 dark:bg-blue-900'}`}
+                        >
+                          <p className="text-sm font-medium dark:text-white">{event.title}</p>
+                          <p className="text-xs text-gray-600 dark:text-gray-300">{event.message}</p>
+                          <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                            {new Date(event.timestamp).toLocaleTimeString()}
+                          </p>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-sm text-gray-500 dark:text-gray-400 p-2">No notifications</p>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          )}
         </div>
+      </div>
       </div>
 
 
@@ -1293,25 +1410,6 @@ export default function GameBoard() {
         </div>
       )} */}
 
-      {/* Leaderboard should only show on game page */}
-      {currentPage === "game" && (
-        <>
-          <button
-            onClick={() => setShowLeaderboard(!showLeaderboard)}
-            className="bg-yellow-500 text-white px-4 py-2 rounded-lg mt-4"
-          >
-            Toggle Leaderboard
-          </button>
-          <AnimatePresence>
-            {showLeaderboard && (
-              <Leaderboard show={showLeaderboard} leaderboard={leaderboard} />
-            )}
-          </AnimatePresence>
-        </>
-      )}
-
-
-
       {/* Secondary Market Panel */}
       <SecondaryMarketPanel
         players={players}
@@ -1330,25 +1428,8 @@ export default function GameBoard() {
         onPurchase={handleTokenPurchase}
         isVisible={showTokenizationModal}
       />
-
-      {/* Event Card Notification - Bottom Right Corner */}
-      <AnimatePresence>
-        {showEventCard && currentCardType && (
-          <motion.div
-            initial={{ x: 400, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: 400, opacity: 0 }}
-            transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed bottom-6 right-6 z-50 max-w-sm w-full"
-          >
-            <EventCard
-              card={currentCardType}
-              onFlip={() => handleCardAction(currentCardType)}
-              onClose={() => setShowEventCard(false)}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      </div>
+      </div>
 
     </div>
   );

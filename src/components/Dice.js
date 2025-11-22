@@ -1,23 +1,34 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Dice1, Dice5 } from 'lucide-react';
 
 export default function Dice({ onRoll, rolling, value }) {
   return (
     <motion.button
-      className="bg-blue-500 text-white px-6 py-3 rounded-full font-bold text-lg shadow-lg flex items-center"
+      className="px-6 py-3 bg-gray-900 dark:bg-blue-600 text-white rounded-xl flex items-center justify-center text-base font-medium hover:bg-gray-800 dark:hover:bg-blue-700 transition-all hover:scale-[1.02] shadow-lg disabled:opacity-50"
       onClick={onRoll}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
+      whileHover={{ scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
       disabled={rolling}
     >
-      <motion.div
-        className="w-8 h-8 bg-white rounded-lg flex items-center justify-center mr-2 text-blue-500"
-        animate={rolling ? { rotate: 360 } : {}}
-        transition={{ repeat: Infinity, duration: 0.5 }}
-      >
-        {value}
-      </motion.div>
-      Roll Dice
+      {rolling ? (
+        <motion.div
+          animate={{
+            rotate: 360,
+            scale: [1, 1.2, 1]
+          }}
+          transition={{
+            duration: 1,
+            repeat: Infinity,
+            ease: "linear"
+          }}
+        >
+          <Dice5 className="w-5 h-5 mr-2" />
+        </motion.div>
+      ) : (
+        <Dice1 className="w-5 h-5 mr-2" />
+      )}
+      <span>{rolling ? 'Rolling...' : 'Roll Dice'}</span>
     </motion.button>
   );
 }

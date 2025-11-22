@@ -10,7 +10,7 @@ const ThemeToggle = () => {
     <motion.button
       onClick={toggleTheme}
       type="button"
-      className="p-2 rounded-lg bg-purple-100 dark:bg-gray-700 text-purple-600 dark:text-purple-400 cursor-pointer z-10 hover:bg-purple-200 dark:hover:bg-gray-600"
+      className="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 cursor-pointer z-10 hover:bg-gray-200 dark:hover:bg-gray-600"
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
     >

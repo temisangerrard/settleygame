@@ -1,18 +1,48 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  User, 
-  DollarSign, 
-  TrendingUp, 
-  Coins, 
-  Receipt, 
+import {
+  User,
+  DollarSign,
+  TrendingUp,
+  Coins,
+  Receipt,
   ArrowLeft,
   Building2,
-  PieChart
+  PieChart,
+  Clock,
+  Zap,
+  Award,
+  Activity,
+  Target
 } from 'lucide-react';
 import { formatCurrency, formatTokenCount } from '../utils/tokenization';
 
-export default function UserProfile({ user, onBack, properties = [] }) {
+export default function UserProfile({ user, onBack, properties = [], turnsRemaining = 30, sessionCooldown = null, canPlay = true }) {
+  const [cooldownTimeLeft, setCooldownTimeLeft] = useState('');
+
+  // Update cooldown timer
+  useEffect(() => {
+    if (sessionCooldown && !canPlay) {
+      const updateTimer = () => {
+        const now = Date.now();
+        const timeLeft = sessionCooldown - now;
+
+        if (timeLeft <= 0) {
+          setCooldownTimeLeft('Ready to play!');
+        } else {
+          const hours = Math.floor(timeLeft / 3600000);
+          const minutes = Math.floor((timeLeft % 3600000) / 60000);
+          const seconds = Math.floor((timeLeft % 60000) / 1000);
+          setCooldownTimeLeft(`${hours}h ${minutes}m ${seconds}s`);
+        }
+      };
+
+      updateTimer();
+      const interval = setInterval(updateTimer, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [sessionCooldown, canPlay]);
+
   if (!user) return null;
 
   // Calculate portfolio metrics
@@ -30,14 +60,17 @@ export default function UserProfile({ user, onBack, properties = [] }) {
   const tokenHoldingsWithDetails = Object.entries(user.tokenHoldings || {}).map(([propertyId, tokenCount]) => {
     const property = properties.find(p => p.id.toString() === propertyId);
     const tokenValue = property ? (property.currentValue / property.totalTokens) * tokenCount : 0;
-    const ownershipPercentage = property ? (tokenCount / Object.values(property.ownedBy).reduce((sum, tokens) => sum + tokens, 0)) * 100 : 0;
-    
+    // Fix: Calculate ownership as tokenCount / totalTokens, not total owned by all players
+    const ownershipPercentage = property && property.totalTokens > 0
+      ? (tokenCount / property.totalTokens) * 100
+      : 0;
+
     return {
       propertyId,
       propertyName: property?.name || `Property ${propertyId}`,
       tokenCount,
       tokenValue,
-      ownershipPercentage: ownershipPercentage || 0,
+      ownershipPercentage,
       cryptoMapping: property?.cryptoMapping || 'N/A'
     };
   });
@@ -64,6 +97,51 @@ export default function UserProfile({ user, onBack, properties = [] }) {
             <span>Back to Game</span>
           </button>
         </div>
+
+        {/* Session Status Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={`mb-8 rounded-xl p-6 border-2 ${
+            canPlay
+              ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-300'
+              : 'bg-gradient-to-r from-orange-50 to-red-50 border-orange-300'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <div className={`p-3 rounded-full ${canPlay ? 'bg-green-100' : 'bg-orange-100'}`}>
+                {canPlay ? <Zap className="w-6 h-6 text-green-600" /> : <Clock className="w-6 h-6 text-orange-600" />}
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">
+                  {canPlay ? 'Active Session' : 'Session Cooldown'}
+                </h3>
+                <p className="text-sm text-gray-600">
+                  {canPlay
+                    ? `${turnsRemaining} turns remaining this session`
+                    : `Next session in ${cooldownTimeLeft}`
+                  }
+                </p>
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="flex items-center space-x-2 mb-1">
+                <Target className="w-4 h-4 text-gray-600" />
+                <span className="text-sm font-medium text-gray-600">Session Progress</span>
+              </div>
+              <div className="w-48 h-3 bg-white/50 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    canPlay ? 'bg-green-600' : 'bg-orange-600'
+                  }`}
+                  style={{ width: `${((30 - turnsRemaining) / 30) * 100}%` }}
+                ></div>
+              </div>
+              <p className="text-xs text-gray-600 mt-1">{30 - turnsRemaining}/30 turns used</p>
+            </div>
+          </div>
+        </motion.div>
 
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
@@ -134,26 +212,61 @@ export default function UserProfile({ user, onBack, properties = [] }) {
 
             {tokenHoldingsWithDetails.length > 0 ? (
               <div className="space-y-4">
-                {tokenHoldingsWithDetails.map((holding, index) => (
-                  <div key={holding.propertyId} className="border border-gray-200 rounded-lg p-4">
-                    <div className="flex justify-between items-start mb-2">
-                      <div>
-                        <h3 className="font-semibold text-gray-900">{holding.propertyName}</h3>
-                        <p className="text-sm text-gray-600">{holding.cryptoMapping} • {formatTokenCount(holding.tokenCount)} tokens</p>
+                {tokenHoldingsWithDetails.map((holding, index) => {
+                  const property = properties.find(p => p.id.toString() === holding.propertyId);
+                  return (
+                    <motion.div
+                      key={holding.propertyId}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.05 }}
+                      className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow bg-gradient-to-r from-white to-gray-50"
+                    >
+                      <div className="flex justify-between items-start mb-3">
+                        <div className="flex items-center space-x-3">
+                          {property?.icon && (
+                            <div className={`p-2 rounded-lg ${property.color} bg-opacity-20`}>
+                              {property.icon}
+                            </div>
+                          )}
+                          <div>
+                            <h3 className="font-semibold text-gray-900">{holding.propertyName}</h3>
+                            <div className="flex items-center space-x-2 text-sm text-gray-600">
+                              <span className="font-medium">{holding.cryptoMapping}</span>
+                              <span>•</span>
+                              <span>{formatTokenCount(holding.tokenCount)} tokens</span>
+                              {property?.linkedCryptoPrice && (
+                                <>
+                                  <span>•</span>
+                                  <span className="text-blue-600">${property.linkedCryptoPrice.toFixed(2)}</span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-bold text-lg text-gray-900">{formatCurrency(holding.tokenValue)}</p>
+                          <p className="text-sm text-green-600 font-medium">{holding.ownershipPercentage.toFixed(2)}% ownership</p>
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <p className="font-semibold text-gray-900">{formatCurrency(holding.tokenValue)}</p>
-                        <p className="text-sm text-green-600">{holding.ownershipPercentage.toFixed(2)}% owned</p>
+                      <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+                        <div
+                          className="bg-gradient-to-r from-blue-500 to-blue-600 h-2.5 rounded-full transition-all duration-500"
+                          style={{ width: `${Math.min(holding.ownershipPercentage, 100)}%` }}
+                        ></div>
                       </div>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div 
-                        className="bg-blue-600 h-2 rounded-full" 
-                        style={{ width: `${Math.min(holding.ownershipPercentage, 100)}%` }}
-                      ></div>
-                    </div>
-                  </div>
-                ))}
+                      {property?.volatilityMultiplier && (
+                        <div className="mt-2 flex items-center justify-between text-xs text-gray-600">
+                          <span className="flex items-center space-x-1">
+                            <Activity className="w-3 h-3" />
+                            <span>Volatility: {(property.volatilityMultiplier * 100).toFixed(0)}%</span>
+                          </span>
+                          <span>Daily Rent: {formatCurrency(Math.floor((property.currentValue * 0.005) / 30))}</span>
+                        </div>
+                      )}
+                    </motion.div>
+                  );
+                })}
               </div>
             ) : (
               <div className="text-center py-8">
