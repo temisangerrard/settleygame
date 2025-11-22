@@ -911,13 +911,13 @@ export default function GameBoard() {
       case "game":
         return (
           <>
-            <div className="relative -mt-[270px] scale-[0.5] sm:-mt-0 sm:scale-[1] lg:-mt-0 !w-[720px] !h-[960px] lg:!w-[960px] lg:!h-[720px] bg-gradient-to-br from-blue-100 to-purple-200 dark:from-gray-800 dark:to-gray-700 rounded-2xl shadow-2xl overflow-hidden mb-8">
+            <div className="relative !w-[720px] !h-[960px] lg:!w-[960px] lg:!h-[720px] bg-gradient-to-br from-blue-100 to-purple-200 dark:from-gray-800 dark:to-gray-700 rounded-2xl shadow-2xl overflow-hidden mb-8">
               {boardSpaces.map((space) => {
                 const { left, top } = getCoordinates(space.id, boardSize);
                 return (
                   <motion.div
                     key={space.id}
-                    className={`absolute w-[120px] h-[120px] ${space.color} border border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center property-space rounded-lg cursor-pointer`}
+                    className={`absolute w-[120px] h-[120px] ${space.color} dark:bg-gray-700 border border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center property-space rounded-lg cursor-pointer`}
                     style={{ left: `${left}px`, top: `${top}px` }}
                     onClick={() => handleBoardSpaceClick(space)}
                   >
@@ -925,7 +925,7 @@ export default function GameBoard() {
                       {space.icon}
                       {space.type === "property" ? (
                         <button
-                          className="mt-1 text-xs text-gray-700 dark:text-gray-200 underline focus:outline-none"
+                          className="mt-1 text-xs text-gray-700 dark:text-white underline focus:outline-none"
                           onClick={(e) => {
                             e.stopPropagation();
                             handlePropertyClick(space);
@@ -935,7 +935,7 @@ export default function GameBoard() {
                           {space.name}
                         </button>
                       ) : (
-                        <span className="text-xs mt-1 text-gray-700 dark:text-gray-200">
+                        <span className="text-xs mt-1 text-gray-700 dark:text-white">
                           {space.name || space.type}
                         </span>
                       )}
@@ -1121,13 +1121,13 @@ export default function GameBoard() {
       </div>
 
       <div className="relative z-10 flex flex-col items-center justify-center w-full">
-      {/* Settley Logo - Aligned with board width */}
-      <div className="w-[720px] lg:w-[960px] mb-4">
+      {/* Settley Logo - Aligned with board width, scales on mobile */}
+      <div className="w-[720px] lg:w-[960px] mb-4 scale-[0.5] sm:scale-[1] origin-top">
         <h1 className="text-4xl md:text-5xl mt-6 text-gray-800 dark:text-white settley-brand">Settley.</h1>
       </div>
 
-      {/* Game Header - Matches board width */}
-      <div className="w-[720px] lg:w-[960px] mb-6">
+      {/* Game Header - Matches board width, scales on mobile */}
+      <div className="w-[720px] lg:w-[960px] mb-6 scale-[0.5] sm:scale-[1] origin-top -mt-4 sm:mt-0">
         <GameHeader
           player={players[currentPlayerIndex]}
           gameState={gameState}
@@ -1141,13 +1141,13 @@ export default function GameBoard() {
         />
       </div>
 
-      {/* Game Board Wrapper - Matches logo and header width */}
-      <div className="w-[720px] lg:w-[960px]">
+      {/* Game Board Wrapper - Matches logo and header width, scales on mobile */}
+      <div className="w-[720px] lg:w-[960px] scale-[0.5] sm:scale-[1] origin-top -mt-8 sm:mt-0">
         <div className='flex flex-col xl:flex-row w-full xl:gap-[50px] xl:items-center'>
           <div className="w-full">
             {renderCurrentPage()}</div>
 
-        <div className='w-fit mx-auto -mt-[200px] flex flex-col gap-5 sm:-mt-0'>
+        <div className='w-fit mx-auto mt-4 sm:-mt-[200px] flex flex-col gap-5 sm:gap-5'>
           {/* Only show dice on game page */}
           {currentPage === "game" && (
             <Dice onRoll={rollDice} rolling={diceRolling} value={diceValue} />

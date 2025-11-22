@@ -63,7 +63,7 @@ const LandingScreen = () => {
       <div className="relative z-10 min-h-screen">
         {/* Header */}
         <header className="px-8 py-6">
-          <div className="flex items-center justify-between max-w-7xl mx-auto">
+          <div className="flex items-center justify-between max-w-7xl mx-auto scale-[0.5] sm:scale-[1] origin-top">
             <div className="flex items-center">
               <img src="/images/settley-Icon.png" alt="Settley" className="h-16" />
             </div>
@@ -78,7 +78,7 @@ const LandingScreen = () => {
 
         {/* Hero Section */}
         <main className="px-8 py-16">
-          <div className="max-w-7xl mx-auto">
+          <div className="max-w-7xl mx-auto scale-[0.5] sm:scale-[1] origin-top">
             {/* Main Hero */}
             <div className="text-center mb-20">
               <motion.div
@@ -302,7 +302,7 @@ const LandingScreen = () => {
 
         {/* Footer */}
         <footer className="bg-gray-900 text-white">
-          <div className="max-w-7xl mx-auto px-8 py-16">
+          <div className="max-w-7xl mx-auto px-8 py-16 scale-[0.5] sm:scale-[1] origin-top">
             <div className="grid md:grid-cols-4 gap-8 mb-12">
               
               {/* Brand Section */}

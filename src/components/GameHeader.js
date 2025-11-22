@@ -13,8 +13,11 @@ import {
   AlertCircle,
   ArrowUp,
   ArrowDown,
-  Activity
+  Activity,
+  Moon,
+  Sun
 } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 /**
  * Enhanced GameHeader Component
@@ -39,6 +42,7 @@ const GameHeader = ({
   showNotifications,
   setShowNotifications
 }) => {
+  const { theme, toggleTheme } = useTheme();
   const [cooldownTimeLeft, setCooldownTimeLeft] = useState('');
 
   // Update cooldown timer
@@ -164,6 +168,19 @@ const GameHeader = ({
             </p>
           </div>
         </motion.div>
+
+        {/* Dark Mode Toggle */}
+        <button
+          className="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 p-2 rounded-full transition-colors"
+          onClick={toggleTheme}
+          aria-label="Toggle dark mode"
+        >
+          {theme === 'light' ? (
+            <Moon className="w-4 h-4 text-gray-600 dark:text-gray-300" />
+          ) : (
+            <Sun className="w-4 h-4 text-gray-600 dark:text-gray-300" />
+          )}
+        </button>
 
         {/* Notification Button */}
         <button
