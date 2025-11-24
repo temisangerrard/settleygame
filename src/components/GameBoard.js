@@ -162,6 +162,7 @@ export default function GameBoard() {
     setCurrentPlayerIndex(0);
   };
 
+  // Board size must stay consistent for coordinate calculations
   const boardSize = isLgScreenLowerBound ? 960 : 720;
 
   // Initialize TokenizationEngine when players and properties are loaded
@@ -911,7 +912,7 @@ export default function GameBoard() {
       case "game":
         return (
           <>
-            <div className="relative !w-[720px] !h-[960px] lg:!w-[960px] lg:!h-[720px] bg-gradient-to-br from-blue-100 to-purple-200 dark:from-gray-800 dark:to-gray-700 rounded-2xl shadow-2xl overflow-hidden mb-8">
+            <div className="relative w-[720px] h-[960px] lg:w-[960px] lg:h-[720px] origin-top-left scale-[0.48] sm:scale-75 lg:scale-100 mx-auto bg-gradient-to-br from-blue-100 to-purple-200 dark:from-gray-800 dark:to-gray-700 rounded-2xl shadow-2xl overflow-hidden" style={{ marginBottom: '0.5rem' }}>
               {boardSpaces.map((space) => {
                 const { left, top } = getCoordinates(space.id, boardSize);
                 return (
@@ -973,7 +974,7 @@ export default function GameBoard() {
 
               {/* Center area with informational cards */}
               {!selectedProperty && (
-                <div className="absolute top-1/3 lg:top-[40%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[450px] h-[150px] lg:w-[600px] z-[100]">
+                <div className="absolute top-1/3 lg:top-[40%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[450px] lg:w-[600px] h-[150px] z-[100]">
                   <div className="grid grid-cols-2 gap-6 w-full h-full">
                     <motion.div
                       className='bg-blue-100 dark:bg-blue-900 text-gray-800 dark:text-white p-6 rounded-lg shadow-xl flex flex-col items-center justify-center cursor-pointer'
@@ -981,7 +982,7 @@ export default function GameBoard() {
                     >
                       <FaHome className='text-4xl mb-2' />
                       <h3 className='font-extrabold text-xl mb-2'>Properties</h3>
-                      <p className='text-center'>Buy and collect rent</p>
+                      <p className='text-center text-sm'>Buy and collect rent</p>
                     </motion.div>
                     <motion.div
                       className='bg-yellow-100 dark:bg-yellow-900 text-gray-800 dark:text-white p-6 rounded-lg shadow-xl flex flex-col items-center justify-center cursor-pointer'
@@ -989,7 +990,7 @@ export default function GameBoard() {
                     >
                       <FaDice className='text-4xl mb-2' />
                       <h3 className='font-extrabold text-xl mb-2'>Chance</h3>
-                      <p className='text-center'>Take risks for rewards</p>
+                      <p className='text-center text-sm'>Take risks for rewards</p>
                     </motion.div>
                     <motion.div
                       className='bg-green-100 dark:bg-green-900 text-gray-800 dark:text-white p-6 rounded-lg shadow-xl flex flex-col items-center justify-center cursor-pointer'
@@ -998,7 +999,7 @@ export default function GameBoard() {
                     >
                       <FaMoneyBillWave className='text-4xl mb-2' />
                       <h3 className='font-extrabold text-xl mb-2'>Secondary Market</h3>
-                      <p className='text-center'>Trade tokens with players</p>
+                      <p className='text-center text-sm'>Trade tokens with players</p>
                     </motion.div>
                     <motion.div
                       className='bg-red-100 dark:bg-red-900 text-gray-800 dark:text-white p-6 rounded-lg shadow-xl flex flex-col items-center justify-center cursor-pointer'
@@ -1006,7 +1007,7 @@ export default function GameBoard() {
                     >
                       <FaExclamationTriangle className='text-4xl mb-2' />
                       <h3 className='font-extrabold text-xl mb-2'>Taxes</h3>
-                      <p className='text-center'>Navigate financial challenges</p>
+                      <p className='text-center text-sm'>Navigate financial challenges</p>
                     </motion.div>
                   </div>
                 </div>
@@ -1088,8 +1089,8 @@ export default function GameBoard() {
   };
 
   return (
-    <div className="fixed inset-0 w-full h-full bg-gradient-to-br from-indigo-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-gray-800 dark:to-slate-900 overflow-hidden m-0 p-0">
-      <div className="flex flex-col items-center justify-center min-h-screen p-8 relative overflow-auto">
+    <div className="fixed inset-0 w-full h-full bg-gradient-to-br from-indigo-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-gray-800 dark:to-slate-900 overflow-y-auto overflow-x-hidden m-0 p-0">
+      <div className="flex flex-col items-center justify-start min-h-screen p-2 sm:p-4 md:p-8 relative">
       {/* Playful floating elements - distributed across full viewport */}
       <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
         {/* Top left quadrant */}
@@ -1120,14 +1121,14 @@ export default function GameBoard() {
         <div className="absolute top-[35%] right-[30%] w-32 h-32 border-4 border-green-200 rounded-full opacity-20 animate-spin" style={{ animationDuration: '25s' }}></div>
       </div>
 
-      <div className="relative z-10 flex flex-col items-center justify-center w-full">
-      {/* Settley Logo - Aligned with board width, scales on mobile */}
-      <div className="w-[720px] lg:w-[960px] mb-4 scale-[0.5] sm:scale-[1] origin-top">
-        <h1 className="text-4xl md:text-5xl mt-6 text-gray-800 dark:text-white settley-brand">Settley.</h1>
+      <div className="relative z-10 flex flex-col items-center justify-start w-full min-h-screen py-2 sm:py-4 md:py-8">
+      {/* Settley Logo - Properly sized for scaled board */}
+      <div className="w-full max-w-[95vw] sm:max-w-[720px] lg:max-w-[960px] mb-1 sm:mb-2 md:mb-4 px-2 sm:px-4">
+        <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl text-gray-800 dark:text-white settley-brand">Settley.</h1>
       </div>
 
-      {/* Game Header - Matches board width, scales on mobile */}
-      <div className="w-[720px] lg:w-[960px] mb-6 scale-[0.5] sm:scale-[1] origin-top -mt-4 sm:mt-0">
+      {/* Game Header - Properly sized for scaled board */}
+      <div className="w-full max-w-[95vw] sm:max-w-[720px] lg:max-w-[960px] mb-1 sm:mb-3 md:mb-6 px-2 sm:px-4">
         <GameHeader
           player={players[currentPlayerIndex]}
           gameState={gameState}
@@ -1141,105 +1142,111 @@ export default function GameBoard() {
         />
       </div>
 
-      {/* Game Board Wrapper - Matches logo and header width, scales on mobile */}
-      <div className="w-[720px] lg:w-[960px] scale-[0.5] sm:scale-[1] origin-top -mt-8 sm:mt-0">
+      {/* Game Board Wrapper - Accommodate scaled board */}
+      <div className="w-full max-w-[95vw] sm:max-w-[720px] lg:max-w-[960px] px-0 sm:px-2 md:px-4">
         <div className='flex flex-col xl:flex-row w-full xl:gap-[50px] xl:items-center'>
           <div className="w-full">
             {renderCurrentPage()}</div>
 
-        <div className='w-fit mx-auto mt-4 sm:-mt-[200px] flex flex-col gap-5 sm:gap-5'>
-          {/* Only show dice on game page */}
-          {currentPage === "game" && (
-            <Dice onRoll={rollDice} rolling={diceRolling} value={diceValue} />
-          )}
+        {/* Bottom controls - Scaled to match board with dice directly below */}
+        <div className='w-full max-w-[95vw] sm:max-w-fit mx-auto -mt-[500px] sm:-mt-[180px] lg:-mt-[0px] origin-top-left scale-[0.48] sm:scale-75 lg:scale-100'>
+          <div className='flex flex-col gap-3 sm:gap-4 md:gap-6'>
+            {/* Only show dice on game page - directly below board */}
+            {currentPage === "game" && (
+              <div className="mx-auto">
+                <Dice onRoll={rollDice} rolling={diceRolling} value={diceValue} />
+              </div>
+            )}
 
-          <div className='flex justify-center space-x-8'>
-            <button
-              onClick={() => togglePage("profile")}
-              className={`p-2 rounded-full ${currentPage === "profile" ? "bg-blue-500 text-white" : "bg-gray-200 dark:bg-gray-700"}`}
-            >
-              <User size={24} className="dark:text-white" />
-            </button>
-            <button
-              onClick={() => togglePage("profile")}
-              className={`p-2 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600`}
-            >
-              <Settings size={24} className="dark:text-white" />
-            </button>
-            <button onClick={() => navigate("/landing")} className="p-2 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600">
-              <LayoutDashboard size={24} className="dark:text-white" />
-            </button>
+            {/* Navigation buttons */}
+            <div className='flex justify-center space-x-6 sm:space-x-10'>
+              <button
+                onClick={() => togglePage("profile")}
+                className={`p-4 rounded-full ${currentPage === "profile" ? "bg-blue-500 text-white" : "bg-gray-200 dark:bg-gray-700"} min-w-[60px] min-h-[60px]`}
+              >
+                <User size={28} className="dark:text-white" />
+              </button>
+              <button
+                onClick={() => togglePage("profile")}
+                className={`p-4 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 min-w-[60px] min-h-[60px]`}
+              >
+                <Settings size={28} className="dark:text-white" />
+              </button>
+              <button onClick={() => navigate("/landing")} className="p-4 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 min-w-[60px] min-h-[60px]">
+                <LayoutDashboard size={28} className="dark:text-white" />
+              </button>
+            </div>
+
+            {/* Only show dice messages on game page */}
+            {currentPage === "game" && diceRolling && (
+              <div className='text-3xl sm:text-4xl font-bold text-gray-800 dark:text-white text-center animate-bounce'>
+                Rolling...
+              </div>
+            )}
+            {currentPage === "game" && !diceRolling && diceValue > 0 && (
+              <div className='text-4xl sm:text-5xl font-bold text-gray-800 dark:text-white text-center'>
+                You rolled a {diceValue}!
+              </div>
+            )}
+
+            {/* Event Card - Scrolls up from bottom */}
+            {currentPage === "game" && (
+              <AnimatePresence>
+                {showEventCard && currentCardType && (
+                  <motion.div
+                    initial={{ y: 100, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: 100, opacity: 0 }}
+                    transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                    className="max-w-[480px] w-full mt-4 mx-auto"
+                  >
+                    <EventCard
+                      card={currentCardType}
+                      onFlip={() => handleCardAction(currentCardType)}
+                      onClose={() => setShowEventCard(false)}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            )}
+
+            {/* Notifications Panel - Below event card */}
+            {currentPage === "game" && (
+              <AnimatePresence>
+                {showNotifications && (
+                  <motion.div
+                    className="notification-panel bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 w-full max-w-[480px] max-h-[400px] overflow-y-auto mt-4 mx-auto"
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+                      <h3 className="font-bold text-lg text-gray-800 dark:text-white">Notifications</h3>
+                    </div>
+                    <div className="p-3">
+                      {gameState?.gameEvents && gameState.gameEvents.length > 0 ? (
+                        gameState.gameEvents.map((event, index) => (
+                          <div
+                            key={event.id || index}
+                            className={`p-3 mb-2 rounded-md ${event.read ? 'bg-gray-50 dark:bg-gray-700' : 'bg-blue-50 dark:bg-blue-900'}`}
+                          >
+                            <p className="text-base font-medium dark:text-white">{event.title}</p>
+                            <p className="text-sm text-gray-600 dark:text-gray-300">{event.message}</p>
+                            <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">
+                              {new Date(event.timestamp).toLocaleTimeString()}
+                            </p>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-base text-gray-500 dark:text-gray-400 p-3">No notifications</p>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            )}
           </div>
-
-          {/* Only show dice messages on game page */}
-          {currentPage === "game" && diceRolling && (
-            <div className='text-2xl font-bold text-gray-800 dark:text-white mb-4 animate-bounce'>
-              Rolling...
-            </div>
-          )}
-          {currentPage === "game" && !diceRolling && diceValue > 0 && (
-            <div className='text-3xl font-bold text-gray-800 dark:text-white mb-4'>
-              You rolled a {diceValue}!
-            </div>
-          )}
-
-          {/* Event Card - Below dice roll message */}
-          {currentPage === "game" && (
-            <AnimatePresence>
-              {showEventCard && currentCardType && (
-                <motion.div
-                  initial={{ y: -20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: -20, opacity: 0 }}
-                  transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                  className="max-w-sm w-full mt-4"
-                >
-                  <EventCard
-                    card={currentCardType}
-                    onFlip={() => handleCardAction(currentCardType)}
-                    onClose={() => setShowEventCard(false)}
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          )}
-
-          {/* Notifications Panel - Below event card */}
-          {currentPage === "game" && (
-            <AnimatePresence>
-              {showNotifications && (
-                <motion.div
-                  className="notification-panel bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 w-80 max-h-96 overflow-y-auto mt-4"
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <div className="p-3 border-b border-gray-200 dark:border-gray-700">
-                    <h3 className="font-bold text-gray-800 dark:text-white">Notifications</h3>
-                  </div>
-                  <div className="p-2">
-                    {gameState?.gameEvents && gameState.gameEvents.length > 0 ? (
-                      gameState.gameEvents.map((event, index) => (
-                        <div
-                          key={event.id || index}
-                          className={`p-2 mb-1 rounded-md ${event.read ? 'bg-gray-50 dark:bg-gray-700' : 'bg-blue-50 dark:bg-blue-900'}`}
-                        >
-                          <p className="text-sm font-medium dark:text-white">{event.title}</p>
-                          <p className="text-xs text-gray-600 dark:text-gray-300">{event.message}</p>
-                          <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                            {new Date(event.timestamp).toLocaleTimeString()}
-                          </p>
-                        </div>
-                      ))
-                    ) : (
-                      <p className="text-sm text-gray-500 dark:text-gray-400 p-2">No notifications</p>
-                    )}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          )}
         </div>
       </div>
       </div>

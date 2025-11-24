@@ -62,14 +62,14 @@ const LandingScreen = () => {
 
       <div className="relative z-10 min-h-screen">
         {/* Header */}
-        <header className="px-8 py-6">
-          <div className="flex items-center justify-between max-w-7xl mx-auto scale-[0.5] sm:scale-[1] origin-top">
+        <header className="px-4 sm:px-8 py-4 sm:py-6">
+          <div className="flex items-center justify-between max-w-7xl mx-auto">
             <div className="flex items-center">
-              <img src="/images/settley-Icon.png" alt="Settley" className="h-16" />
+              <img src="/images/settley-Icon.png" alt="Settley" className="h-10 sm:h-12 md:h-16" />
             </div>
-            <Button 
+            <Button
               onClick={handleGetStarted}
-              className="bg-gray-900 hover:bg-gray-800 text-white px-6 py-2 rounded-xl font-medium transition-all hover:scale-105"
+              className="bg-gray-900 hover:bg-gray-800 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-xl text-sm sm:text-base font-medium transition-all hover:scale-105"
             >
               Get started for free
             </Button>
@@ -77,37 +77,37 @@ const LandingScreen = () => {
         </header>
 
         {/* Hero Section */}
-        <main className="px-8 py-16">
-          <div className="max-w-7xl mx-auto scale-[0.5] sm:scale-[1] origin-top">
+        <main className="px-4 sm:px-8 py-8 sm:py-16">
+          <div className="max-w-7xl mx-auto">
             {/* Main Hero */}
-            <div className="text-center mb-20">
+            <div className="text-center mb-12 sm:mb-20">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
               >
-                <h1 className="text-8xl lg:text-9xl font-bold text-gray-900 leading-tight mb-6">
+                <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold text-gray-900 leading-tight mb-4 sm:mb-6 px-2">
                   Master Digital Ownership
                 </h1>
-                <p className="text-2xl text-gray-600 mb-4 max-w-3xl mx-auto">
+                <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-600 mb-3 sm:mb-4 max-w-3xl mx-auto px-4">
                   A game from Settley - Experience true digital ownership before you invest for real
                 </p>
-                <p className="text-xl text-gray-500 mb-12 max-w-2xl mx-auto">
+                <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-500 mb-6 sm:mb-12 max-w-2xl mx-auto px-4">
                   Learn property tokenization, build investment confidence, and discover the future of ownership - all starting with $10,000 virtual money
                 </p>
-                
-                <Button 
+
+                <Button
                   onClick={handleGetStarted}
-                  className="bg-gray-900 hover:bg-gray-800 text-white px-12 py-5 rounded-xl font-medium text-xl transition-all hover:scale-105 inline-flex items-center gap-3"
+                  className="bg-gray-900 hover:bg-gray-800 text-white px-6 sm:px-8 md:px-12 py-3 sm:py-4 md:py-5 rounded-xl font-medium text-base sm:text-lg md:text-xl transition-all hover:scale-105 inline-flex items-center gap-2 sm:gap-3"
                 >
                   Start Playing Free
-                  <ArrowRight className="w-6 h-6" />
+                  <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6" />
                 </Button>
               </motion.div>
             </div>
 
             {/* Visual Problem/Solution Cards */}
-            <div className="grid lg:grid-cols-3 gap-8 mb-20">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 mb-12 sm:mb-20 px-2">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -124,8 +124,8 @@ const LandingScreen = () => {
                       <div className="absolute -bottom-1 -left-1 w-6 h-6 bg-gradient-to-br from-violet-400 to-purple-500 rounded-lg rotate-45"></div>
                     </div>
                   </div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3">The Challenge</h3>
-                  <p className="text-gray-700">Million-dollar properties, $10K budget. Can you build an empire from small beginnings?</p>
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2 sm:mb-3">The Challenge</h3>
+                  <p className="text-sm sm:text-base text-gray-700">Million-dollar properties, $10K budget. Can you build an empire from small beginnings?</p>
                 </div>
               </motion.div>
 
@@ -145,8 +145,8 @@ const LandingScreen = () => {
                       <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-gradient-to-br from-fuchsia-400 to-pink-500 rounded-lg transform -rotate-12"></div>
                     </div>
                   </div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3">The Game</h3>
-                  <p className="text-gray-700">Start with $10K virtual money. Learn by playing. Build confidence risk-free.</p>
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2 sm:mb-3">The Game</h3>
+                  <p className="text-sm sm:text-base text-gray-700">Start with $10K virtual money. Learn by playing. Build confidence risk-free.</p>
                 </div>
               </motion.div>
 
@@ -166,8 +166,8 @@ const LandingScreen = () => {
                       <div className="absolute bottom-1 left-1 w-4 h-4 bg-gradient-to-br from-indigo-400 to-blue-500 rounded-2xl rotate-45"></div>
                     </div>
                   </div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3">The Empire</h3>
-                  <p className="text-gray-700">True digital ownership. Your choices, your empire. Ready when you are.</p>
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2 sm:mb-3">The Empire</h3>
+                  <p className="text-sm sm:text-base text-gray-700">True digital ownership. Your choices, your empire. Ready when you are.</p>
                 </div>
               </motion.div>
             </div>
@@ -188,10 +188,10 @@ const LandingScreen = () => {
                   <div className="absolute -bottom-1 -left-1 w-8 h-8 bg-gradient-to-br from-yellow-300 to-orange-300 rounded-full rotate-45"></div>
                 </div>
               </div>
-              <h2 className="text-4xl font-bold text-gray-900 mb-6">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4 sm:mb-6 px-2">
                 Taste the pudding before you buy the pie
               </h2>
-              <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-2xl mx-auto px-4">
                 This game is your gateway to understanding true digital ownership. When you're ready, <span className="font-semibold text-gray-900">Settley.co</span> offers the real thing.
               </p>
             </motion.div>
@@ -203,8 +203,8 @@ const LandingScreen = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 1.0 }}
               >
-                <h2 className="text-5xl font-bold text-gray-900 mb-12">How it works</h2>
-                <div className="grid md:grid-cols-3 gap-12">
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-8 sm:mb-12">How it works</h2>
+                <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 md:gap-12 px-2">
                   <div className="text-center">
                     <div className="flex items-center justify-center mx-auto mb-6">
                       <div className="relative">
@@ -213,8 +213,8 @@ const LandingScreen = () => {
                         <div className="absolute -bottom-1 -left-1 w-6 h-6 bg-gradient-to-br from-blue-300 to-purple-300 rounded-xl rotate-45"></div>
                       </div>
                     </div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-4">Start with $10K</h3>
-                    <p className="text-gray-600 leading-relaxed">
+                    <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">Start with $10K</h3>
+                    <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
                       Begin your journey with virtual money. No risk, all learning. See if you can grow your portfolio through smart tokenized property investments.
                     </p>
                   </div>
@@ -227,8 +227,8 @@ const LandingScreen = () => {
                         <div className="absolute -bottom-2 -left-2 w-9 h-9 bg-gradient-to-br from-green-300 to-emerald-300 rounded-xl -rotate-12"></div>
                       </div>
                     </div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-4">Buy Property Tokens</h3>
-                    <p className="text-gray-600 leading-relaxed">
+                    <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">Buy Property Tokens</h3>
+                    <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
                       Purchase fractional ownership in high-value properties. Learn how tokenization makes million-dollar real estate accessible to everyone.
                     </p>
                   </div>
@@ -241,8 +241,8 @@ const LandingScreen = () => {
                         <div className="absolute bottom-1 left-1 w-5 h-5 bg-gradient-to-br from-orange-300 to-red-300 rounded-2xl rotate-45"></div>
                       </div>
                     </div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-4">Earn & Learn</h3>
-                    <p className="text-gray-600 leading-relaxed">
+                    <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">Earn & Learn</h3>
+                    <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
                       Collect rent, trade tokens, and watch your portfolio grow. Refer friends to earn bonus money. Your game points might become something more...
                     </p>
                   </div>
@@ -257,18 +257,18 @@ const LandingScreen = () => {
               transition={{ duration: 0.6, delay: 1.2 }}
               className="text-center mb-20"
             >
-              <div className="grid md:grid-cols-3 gap-8 max-w-2xl mx-auto">
+              <div className="grid grid-cols-3 gap-4 sm:gap-8 max-w-2xl mx-auto px-2">
                 <div>
-                  <p className="text-4xl font-bold text-gray-900">238+</p>
-                  <p className="text-gray-600">Players building confidence</p>
+                  <p className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900">238+</p>
+                  <p className="text-xs sm:text-sm md:text-base text-gray-600">Players building confidence</p>
                 </div>
                 <div>
-                  <p className="text-4xl font-bold text-gray-900">$1.2M</p>
-                  <p className="text-gray-600">In virtual property trades</p>
+                  <p className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900">$1.2M</p>
+                  <p className="text-xs sm:text-sm md:text-base text-gray-600">In virtual property trades</p>
                 </div>
                 <div>
-                  <p className="text-4xl font-bold text-gray-900">16</p>
-                  <p className="text-gray-600">Tokenized dream properties</p>
+                  <p className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900">16</p>
+                  <p className="text-xs sm:text-sm md:text-base text-gray-600">Tokenized dream properties</p>
                 </div>
               </div>
             </motion.div>
@@ -280,20 +280,20 @@ const LandingScreen = () => {
               transition={{ duration: 0.6, delay: 1.4 }}
               className="text-center bg-gradient-to-r from-purple-50 to-blue-50 rounded-3xl p-12"
             >
-              <h2 className="text-4xl font-bold text-gray-900 mb-6">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4 sm:mb-6 px-2">
                 Ready to experience the future of ownership?
               </h2>
-              <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+              <p className="text-base sm:text-lg md:text-xl text-gray-600 mb-6 sm:mb-8 max-w-2xl mx-auto px-4">
                 Join hundreds of players learning tokenization through gameplay. Start with $10,000 virtual money and see how far you can go.
               </p>
-              <Button 
+              <Button
                 onClick={handleGetStarted}
-                className="bg-gray-900 hover:bg-gray-800 text-white px-12 py-5 rounded-xl font-medium text-xl transition-all hover:scale-105 inline-flex items-center gap-3"
+                className="bg-gray-900 hover:bg-gray-800 text-white px-6 sm:px-8 md:px-12 py-3 sm:py-4 md:py-5 rounded-xl font-medium text-base sm:text-lg md:text-xl transition-all hover:scale-105 inline-flex items-center gap-2 sm:gap-3"
               >
                 Start Your Journey Free
-                <ArrowRight className="w-6 h-6" />
+                <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6" />
               </Button>
-              <p className="text-sm text-gray-500 mt-4">
+              <p className="text-xs sm:text-sm text-gray-500 mt-3 sm:mt-4 px-4">
                 No credit card required • Play instantly • Learn at your own pace
               </p>
             </motion.div>
@@ -302,7 +302,7 @@ const LandingScreen = () => {
 
         {/* Footer */}
         <footer className="bg-gray-900 text-white">
-          <div className="max-w-7xl mx-auto px-8 py-16 scale-[0.5] sm:scale-[1] origin-top">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-12 md:py-16">
             <div className="grid md:grid-cols-4 gap-8 mb-12">
               
               {/* Brand Section */}
