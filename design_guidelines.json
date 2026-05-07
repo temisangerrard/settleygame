@@ -1,0 +1,111 @@
+{
+  "theme": "dark",
+  "archetype": "5 (Jewel & Luxury)",
+  "vibe": "Cinematic, moody, expensive, tactile board game mixed with high-stakes crypto trading terminal.",
+  "typography": {
+    "headings": {
+      "font": "Unbounded",
+      "strategy": "Wide Display Sans for numbers, balances, and property names. Tracking tight for large sizes."
+    },
+    "body": {
+      "font": "IBM Plex Mono",
+      "strategy": "Sterile Mono Body for trading terminal feel. High legibility for data, addresses, and crypto symbols."
+    },
+    "scales": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tighter",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight",
+      "h3": "text-xl sm:text-2xl",
+      "body": "text-sm md:text-base leading-relaxed",
+      "overline": "text-xs tracking-[0.2em] uppercase font-bold"
+    }
+  },
+  "color_palette": {
+    "backgrounds": {
+      "app": "#0A0A0A",
+      "surface": "#121216",
+      "overlay": "rgba(0, 0, 0, 0.6)"
+    },
+    "text": {
+      "primary": "#FFFFFF",
+      "secondary": "#A1A1AA",
+      "muted": "#52525B"
+    },
+    "accents": {
+      "profit_activation": "#00FF66",
+      "loss_bankruptcy": "#FF3333",
+      "founder_community": "#FF6B00"
+    },
+    "tiers": {
+      "tier_1_luxury": "#FFD700",
+      "tier_2_premium": "#C0C0C0",
+      "tier_3_standard": "#CD7F32",
+      "tier_4_micro": "#4A90E2",
+      "tier_5_scrappy": "#9B51E0"
+    }
+  },
+  "layout_strategy": {
+    "mobile_board": "The 'Vertical Stripe Track': Instead of a full squeezed square board, use a 3D-styled vertical scrolling column of property cards/squares. The player's pawn remains fixed in the lower third of the screen, and rolling the dice scrolls the track downward. This allows massive, premium property cards that don't need zooming.",
+    "spacing": "Generous Spacing Philosophy (Tailwind Scale). Use p-6 and p-8 for internal card padding.",
+    "bento_grid": "Use Mode B 'Control Room' for the Portfolio and Leaderboard views."
+  },
+  "surface_strategies": {
+    "property_cards": {
+      "style": "Glassmorphism (The Crystal Variant)",
+      "classes": "bg-black/60 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
+    },
+    "event_cards": {
+      "style": "Retro-Futurism (The Terminal Look)",
+      "classes": "bg-[#050505] border border-[#00FF66]/30 shadow-[0_0_15px_rgba(0,255,102,0.1)]"
+    },
+    "header_nav": {
+      "style": "Crystal Glass sticky header",
+      "classes": "sticky top-0 z-50 bg-black/60 backdrop-blur-2xl border-b border-white/10"
+    }
+  },
+  "micro_interactions": {
+    "dice_roll": "Framer Motion: 3D tumble effect on SVG/Custom dice component, screen shake on impact, particle burst.",
+    "rent_payment": "SVG arc animations flowing from player avatar to co-owner list, accompanied by green/red flash on balances.",
+    "share_purchase": "Haptic feedback (navigator.vibrate), button transforms to a 'Tracing Beam' active state."
+  },
+  "components": {
+    "buttons": "Shadcn based, but heavily customized. Never rounded-full, use rounded-lg with 1px inner stroke.",
+    "modals": "Shadcn Dialog. Dark glass overlays. Always clear gas/network actions.",
+    "live_crypto_ribbon": "react-fast-marquee with IBM Plex Mono, slow drift, pale text on deep dark background."
+  },
+  "image_urls": {
+    "hero_board_bg": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/9dc5c0e4-2bf3-4ab9-b9f8-f40757b24fa9/images/bd2e285768ea95b4634b07b2f2a73e21667837767bec1ad31414919e1406c477.png",
+      "description": "Dark moody cinematic abstract topography with gold metallic traces, use for the main landing or board background."
+    },
+    "btc_tier1_bg": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/9dc5c0e4-2bf3-4ab9-b9f8-f40757b24fa9/images/2fc28ec5a94b389c3f6163a4292e445d399809b89513f73c1dbb96e97747ad41.png",
+      "description": "Abstract liquid gold texture, use for Tier 1 (BTC/ETH) property card backgrounds or modals."
+    },
+    "eth_tier2_bg": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/9dc5c0e4-2bf3-4ab9-b9f8-f40757b24fa9/images/d71bb05876365dc6d3e18ccaba3c021f22d48eb773b170079c0addec5542fee5.png",
+      "description": "Abstract glowing silver and deep sapphire dark texture, use for Tier 2 property backgrounds."
+    },
+    "event_card_bg": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/9dc5c0e4-2bf3-4ab9-b9f8-f40757b24fa9/images/1ef1ddbdf0b670dc06ec677724c06cc5bd52c03e3063b57b11454dd3b0c78958.png",
+      "description": "Retro-futuristic dark terminal background, use for Event/Chance card draws."
+    },
+    "bitcoin_coin_1": {
+      "url": "https://images.unsplash.com/photo-1776344651443-dc20c9f89c01?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2ODl8MHwxfHNlYXJjaHwyfHxiaXRjb2luJTIwZ29sZCUyMGNvaW4lMjBkYXJrJTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3NzgxNjA5MzR8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Real golden bitcoin texture, use for high-tier property fallback or icons."
+    },
+    "bitcoin_coin_2": {
+      "url": "https://images.unsplash.com/photo-1647104568641-bd427704384c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2ODl8MHwxfHNlYXJjaHwxfHxiaXRjb2luJTIwZ29sZCUyMGNvaW4lMjBkYXJrJTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3NzgxNjA5MzR8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Close up gold object dark background, alternative texture."
+    }
+  },
+  "instructions_to_main_agent": [
+    "Use ONLY `.js` or `.jsx` files, NO `.tsx`. All components must be valid JSX/JS.",
+    "The board is the primary UI. Implement it as a 'Vertical Stripe Track' (vertical scroll or carousel) rather than a 10x10 square board to ensure it fits mobile portrait mode naturally without zooming.",
+    "Do not use generic Monopoly board colors (no pale blue/orange). Use the Tier colors defined here, based on crypto market caps.",
+    "Ensure all interactive elements have `data-testid` attributes with role-based, kebab-case names.",
+    "When showing Privy login or wallet details, use Glassmorphism so it blends seamlessly into the game UI, do not leave it looking like a default Vercel component.",
+    "For the live crypto ribbon, use `react-fast-marquee`.",
+    "Apply `prefers-reduced-motion` safety checks if Framer Motion animations are heavy.",
+    "Property fractional ownership details must be clearly visible on the cards using high-contrast text against the dark crystal glass background."
+  ]
+}
