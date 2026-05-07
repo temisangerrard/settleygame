@@ -37,6 +37,13 @@ import GameHeader from "./GameHeader";
 import useMediaQuery from "../hooks/useMediaQuery";
 import { eventCards } from '../data/eventCards';
 import { TokenizationEngine } from '../engines/TokenizationEngine.js';
+import GameMechanics, {
+  resetRollsIfNewDay,
+  getRemainingRolls,
+  isActivated,
+  sharePrice,
+  settleRentOnLanding,
+} from '../engines/GameMechanics.js';
 import {
   startPriceUpdates,
   updatePropertiesWithCryptoPrices
@@ -57,6 +64,10 @@ export default function GameBoard() {
       portfolioValue: 0,
       totalRentIncome: 0,
       transactionHistory: [],
+      // New game mechanics fields
+      rollsToday: 0,
+      lastRollDate: new Date().toISOString().split('T')[0],
+      bankrupted: false,
     },
     // Add more players as needed
   ]);
@@ -133,6 +144,7 @@ export default function GameBoard() {
   const resetGameState = () => {
     localStorage.removeItem('settley_tokenization_game');
     // Reset to initial state
+    const today = new Date().toISOString().split('T')[0];
     setPlayers([
       {
         id: 1,
@@ -145,6 +157,9 @@ export default function GameBoard() {
         portfolioValue: 0,
         totalRentIncome: 0,
         transactionHistory: [],
+        rollsToday: 0,
+        lastRollDate: today,
+        bankrupted: false,
       }
     ]);
     setProperties(boardSpaces.filter(space => space.type === 'property'));
@@ -233,9 +248,11 @@ export default function GameBoard() {
   const rollDice = () => {
     if (diceRolling || !canPlay) return;
 
-    // Check if player has turns remaining
-    if (turnsRemaining <= 0) {
-      alert("No turns remaining! Wait for cooldown to finish.");
+    // Reset rolls if new day and check daily limit
+    const currentPlayer = resetRollsIfNewDay(players[currentPlayerIndex]);
+
+    if (currentPlayer.rollsToday >= GameMechanics.CONSTANTS.DAILY_ROLLS) {
+      alert(`No rolls left for today! You have ${GameMechanics.CONSTANTS.DAILY_ROLLS} rolls per day.`);
       return;
     }
 
@@ -252,13 +269,21 @@ export default function GameBoard() {
       setDiceRolling(false);
       movePlayer(newDiceValue);
 
-      // Deduct one turn
+      // Update player's roll count for the day
+      const updatedPlayers = [...players];
+      updatedPlayers[currentPlayerIndex] = {
+        ...currentPlayer,
+        rollsToday: currentPlayer.rollsToday + 1,
+      };
+      setPlayers(updatedPlayers);
+
+      // Legacy turn tracking (kept for session-based cooldown)
       const newTurnsRemaining = turnsRemaining - 1;
       setTurnsRemaining(newTurnsRemaining);
 
       // If no turns left, start cooldown (1 hour)
       if (newTurnsRemaining <= 0) {
-        const cooldownEnd = Date.now() + (60 * 60 * 1000); // 1 hour from now
+        const cooldownEnd = Date.now() + (60 * 60 * 1000);
         setSessionCooldown(cooldownEnd);
         setCanPlay(false);
         saveGameState();
