@@ -35,13 +35,25 @@ const TokenizationModal = ({
   useEffect(() => {
     if (!property || !player) return;
 
-    const oraclePrice = calculateOracleTokenPrice(property);
-    const cost = oraclePrice * tokenQuantity;
+    const totalOwned = Object.values(property.ownedBy || {}).reduce((sum, tokens) => sum + tokens, 0);
+    const isActivated = isActivated(totalOwned);
+    const founderPrice = sharePrice(property.currentValue || property.price, !isActivated);
+    const pricePerToken = founderPrice / 100;
+
+    const cost = pricePerToken * tokenQuantity;
     setTotalCost(cost);
 
-    // Validate the purchase
-    const validationResult = validateTokenPurchase(player, property, tokenQuantity);
-    setValidation(validationResult);
+    // Validate the purchase with new price
+    const maxAffordableCheck = Math.min(
+      Math.floor(player.cashBalance / pricePerToken),
+      property.availableTokens || 0
+    );
+
+    if (tokenQuantity > maxAffordableCheck) {
+      setValidation({ valid: false, message: `Cannot afford this quantity at new price` });
+    } else {
+      setValidation({ valid: true, message: 'Ready to purchase' });
+    }
   }, [property, player, tokenQuantity]);
 
   // Reset state when modal opens/closes
