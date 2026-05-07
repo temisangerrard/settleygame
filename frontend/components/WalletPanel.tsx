@@ -11,6 +11,7 @@ const HOW: { k: string; v: string }[] = [
   { k: 'FOUNDER WINDOW', v: 'Pre-25% activation: 10% off + activation bonus to whoever flips it.' },
   { k: 'RENT', v: '0.5% of value flows from lander to co-owners pro-rata. No caps.' },
   { k: 'BANKRUPTCY', v: "Can't pay rent? Cheapest shares auto-liquidate. Out of shares = exit." },
+  { k: 'WALLET ROADMAP', v: 'Privy embedded Base wallets land in the next milestone (EAS native dev build). Web SDK has Metro incompatibilities; native SDK is the right path for real wallets.' },
 ];
 
 export function WalletPanel({

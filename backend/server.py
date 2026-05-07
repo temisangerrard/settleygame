@@ -76,6 +76,7 @@ PROPERTIES = [
 EVENT_SQUARES = {0: "START", 5: "EVENT", 10: "QUARANTINE", 15: "EVENT", 20: "TAX", 23: "EVENT"}
 
 EVENT_CARDS = [
+    # Crypto-degen flavor (the "real" stakes feel)
     {"id": "airdrop", "kind": "good", "title": "Airdrop!", "desc": "A protocol airdrops you 300 PAY.", "delta": 300},
     {"id": "rugged", "kind": "bad", "title": "Rugged.", "desc": "A meme coin you held collapses. Lose 250 PAY.", "delta": -250},
     {"id": "pump", "kind": "good", "title": "Lucky Pump", "desc": "Caught a 10x meme. +500 PAY.", "delta": 500},
@@ -86,6 +87,16 @@ EVENT_CARDS = [
     {"id": "liquidation", "kind": "bad", "title": "Liquidation", "desc": "Your leveraged position got liquidated. Lose 350 PAY.", "delta": -350},
     {"id": "vip", "kind": "good", "title": "VIP Round", "desc": "You got the seed round allocation. +600 PAY.", "delta": 600},
     {"id": "phishing", "kind": "bad", "title": "Phishing Hit", "desc": "You signed a malicious tx. Lose 150 PAY.", "delta": -150},
+    # Macro / market events (ported from the original repo's eventCards.js)
+    {"id": "market-boom", "kind": "good", "title": "Market Boom", "desc": "Risk-on. The whole table is feasting. +400 PAY.", "delta": 400},
+    {"id": "market-crash", "kind": "bad", "title": "Market Crash", "desc": "Risk-off. Margin calls everywhere. -350 PAY.", "delta": -350},
+    {"id": "interest-rate-cut", "kind": "good", "title": "Rate Cut", "desc": "Fed pivots. Liquidity returns. +250 PAY.", "delta": 250},
+    {"id": "interest-rate-hike", "kind": "bad", "title": "Rate Hike", "desc": "Hawkish Fed. Carry trades unwind. -200 PAY.", "delta": -200},
+    # Community-style events (ported and adapted)
+    {"id": "bank-error", "kind": "good", "title": "Bank Error", "desc": "Bank credits your account in error. +250 PAY.", "delta": 250},
+    {"id": "tax-refund", "kind": "good", "title": "Tax Refund", "desc": "Overpayment last quarter. +180 PAY.", "delta": 180},
+    {"id": "medical-bills", "kind": "bad", "title": "Medical Bills", "desc": "Out-of-network. -300 PAY.", "delta": -300},
+    {"id": "regulator-fine", "kind": "bad", "title": "Regulator Fine", "desc": "Wrong jurisdiction. -250 PAY.", "delta": -250},
 ]
 
 TAX_AMOUNT = 200  # PAY when landing on TAX square
