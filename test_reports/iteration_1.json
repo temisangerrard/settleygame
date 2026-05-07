@@ -1,0 +1,43 @@
+{
+  "summary": "Settley v1 end-to-end test. Created /app/backend/tests/test_settley_api.py with 15 pytest cases covering health, auth, /me, /board, /roll (single + auto_remaining + exhausted), /buy-share (founder discount, activation flip, insufficient PAY, over-allocation), /portfolio (net_worth math), /leaderboard (sort + bots + me), /co-owners, /tick. All 15 pass. Frontend Playwright UI test on mobile viewport (390x844) passes the full critical flow: landing → login → game board → property modal (slider +/-, MAX, BUY) → roll dice → tab switching (board/portfolio/leaderboard/wallet) → SIGN OUT → returned to login. Fixed one real backend bug found during testing.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/board, /api/prices", "issue": "CoinGecko free tier rate-limited (HTTP 429), so spot_usd / change_24h fields are null. Game still works via base_price fallback — expected per agent_to_agent_context_note. Not a bug."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": [
+      {"component": "global", "issue": "Console warning: `props.pointerEvents is deprecated. Use style.pointerEvents` — RN/RN-web compat warning, harmless. Source likely a third-party Pressable usage. Low priority."},
+      {"component": "Animated", "issue": "Console warning: `useNativeDriver is not supported` on web — expected for react-native-web; benign."}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_settley_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(FIXED by tester) tick_bots() in /app/backend/server.py was raising 500 on every call within the 30s window because MongoDB strips tzinfo on read while now_utc() is timezone-aware → `now - last['v']` raised TypeError. Fix applied: coerce prev to UTC-aware before subtracting. Frontend polls /api/tick every 12s, so this would have made bots stop moving and surfaced 500s in production logs. Please verify the fix and consider applying the same coercion pattern wherever a stored datetime is compared to now_utc() (currently only this site).",
+    "(low priority) Consider catching CoinGecko 429 by serving the previous cached value (even past TTL) instead of returning {} — keeps spot_usd populated during rate-limit windows."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 842 lines — fine for v1 but consider splitting (auth.py, game.py, prices.py, models.py) before adding Privy + tournaments.",
+    "Multiple endpoints repeat the `prop = await get_property(pos); cur_usd = property_current_price(...)` pattern — a small helper `current_prop_price(pos, prices)` would DRY this up.",
+    "/api/leaderboard does an N+M aggregation in Python (loops players, then loops their holdings). Fine for <50 players; will need a single $lookup pipeline once player counts grow.",
+    "settle_rent_on_landing has a duplicate `if player['pay_balance'] < rent_pay` check after forced_liquidate — second branch is dead unless liquidation under-recovers without bankruptcy (shouldn't happen). Minor.",
+    "ensure_board_seeded wipes properties when base_price drifts but does NOT wipe holdings, so old holdings on a renamed/repriced property could persist with stale avg_buy_pay. v1 ok, document for future migrations."
+  ],
+  "updated_files": [
+    "/app/backend/server.py (fixed tick_bots datetime tz bug at line ~785)",
+    "/app/backend/tests/test_settley_api.py (created)"
+  ],
+  "success_rate": {"backend": "100% (15/15)", "frontend": "100% (all critical flows pass)"},
+  "seed_data_creation": "Tests create players prefixed with TEST_ (TEST_t1_*, TEST_buy_*, TEST_co_*, TEST_auto_*, TEST_poor_*, TEST_over_*). They are not auto-cleaned — bots seeded by backend startup also remain. Negligible impact for v1.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend tests live in /app/backend/tests/test_settley_api.py and use EXPO_PUBLIC_BACKEND_URL. All testIDs in /app/memory/test_credentials.md are present and wired (verified: login-handle-input, login-submit-btn, header-pay-balance, tab-{board|portfolio|leaderboard|wallet}, square-N, dice-roll-btn, dice-roll-all-btn, buy-shares-{minus|plus|value|confirm-btn}, modal-close-btn, portfolio-net-worth, lb-row-N, logout-btn). Note: react-native-web TextInput requires page.click() then page.keyboard.type() (NOT page.fill()). FlatList virtualizes squares — to test square-N for higher N, scroll first or use scrollIntoViewIfNeeded. Tunnel sometimes 502s briefly; restart expo if needed.",
+  "rca_of_issue": "Bug: POST /api/tick returned 500 on the second call within a 30-second window. RCA: tick_bots() stored `now_utc()` (UTC-aware) into MongoDB meta collection, but motor returns datetimes as naive on read. The subtraction `(now - last['v']).total_seconds()` raised `TypeError: can't subtract offset-naive and offset-aware datetimes`. Reproduction: hit POST /api/tick twice within 30s. Fix: read `prev = last['v']`, if `prev.tzinfo is None` then `prev = prev.replace(tzinfo=timezone.utc)`, then subtract. Verified by re-running test_tick (was failing, now passing)."
+}
