@@ -10,13 +10,14 @@ import {
   Info,
   AlertCircle
 } from 'lucide-react';
-import { 
+import {
   calculateOracleTokenPrice,
   validateTokenPurchase,
   calculateOwnershipPercentage,
   formatCurrency,
   formatTokenCount
 } from '../utils/tokenization.js';
+import { isActivated, sharePrice } from '../engines/GameMechanics.js';
 
 const TokenizationModal = ({ 
   property, 
@@ -34,13 +35,25 @@ const TokenizationModal = ({
   useEffect(() => {
     if (!property || !player) return;
 
-    const oraclePrice = calculateOracleTokenPrice(property);
-    const cost = oraclePrice * tokenQuantity;
+    const totalOwned = Object.values(property.ownedBy || {}).reduce((sum, tokens) => sum + tokens, 0);
+    const isActivated = isActivated(totalOwned);
+    const founderPrice = sharePrice(property.currentValue || property.price, !isActivated);
+    const pricePerToken = founderPrice / 100;
+
+    const cost = pricePerToken * tokenQuantity;
     setTotalCost(cost);
 
-    // Validate the purchase
-    const validationResult = validateTokenPurchase(player, property, tokenQuantity);
-    setValidation(validationResult);
+    // Validate the purchase with new price
+    const maxAffordableCheck = Math.min(
+      Math.floor(player.cashBalance / pricePerToken),
+      property.availableTokens || 0
+    );
+
+    if (tokenQuantity > maxAffordableCheck) {
+      setValidation({ valid: false, message: `Cannot afford this quantity at new price` });
+    } else {
+      setValidation({ valid: true, message: 'Ready to purchase' });
+    }
   }, [property, player, tokenQuantity]);
 
   // Reset state when modal opens/closes
@@ -54,12 +67,19 @@ const TokenizationModal = ({
   if (!property || !player) return null;
 
   const oraclePrice = calculateOracleTokenPrice(property);
+  const totalOwnedTokens = Object.values(property.ownedBy).reduce((sum, tokens) => sum + tokens, 0);
+  const isPropertyActivated = isActivated(totalOwnedTokens);
+  const isFounder = !isPropertyActivated;
+
+  // Use new share price calculation with founder discount
+  const founderAdjustedPrice = sharePrice(property.currentValue || property.price, isFounder);
+  const pricePerToken = founderAdjustedPrice / 100; // Convert PAY to game currency
+
   const maxAffordable = Math.min(
-    Math.floor(player.cashBalance / oraclePrice),
+    Math.floor(player.cashBalance / pricePerToken),
     property.availableTokens
   );
   const currentOwnership = calculateOwnershipPercentage(player.id.toString(), property);
-  const totalOwnedTokens = Object.values(property.ownedBy).reduce((sum, tokens) => sum + tokens, 0);
   // Handle both string and numeric keys
   const currentPlayerTokens = property.ownedBy[player.id] || property.ownedBy[player.id.toString()] || 0;
   const ownershipAfterPurchase = (currentPlayerTokens + tokenQuantity) / property.totalTokens * 100;
@@ -152,8 +172,11 @@ const TokenizationModal = ({
                     <span className="text-sm font-medium text-green-600">Token Price</span>
                   </div>
                   <p className="text-lg font-bold text-gray-900">
-                    {formatCurrency(oraclePrice)}
+                    {formatCurrency(pricePerToken)}
                   </p>
+                  {isFounder && (
+                    <p className="text-xs text-green-700 mt-1 font-semibold">⭐ Founder Discount -10%</p>
+                  )}
                 </div>
 
                 <div className="bg-purple-50 p-4 rounded-xl">
@@ -284,7 +307,7 @@ const TokenizationModal = ({
                   <div className="bg-gray-50 p-4 rounded-xl space-y-3">
                     <div className="flex justify-between items-center">
                       <span className="text-gray-600">Token Price:</span>
-                      <span className="font-medium">{formatCurrency(oraclePrice)}</span>
+                      <span className="font-medium">{formatCurrency(pricePerToken)}</span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-gray-600">Quantity:</span>
@@ -292,12 +315,19 @@ const TokenizationModal = ({
                     </div>
                     <div className="border-t pt-3 flex justify-between items-center">
                       <span className="text-lg font-semibold text-gray-900">Total Cost:</span>
-                      <span className="text-lg font-bold text-blue-600">{formatCurrency(totalCost)}</span>
+                      <span className="text-lg font-bold text-blue-600">{formatCurrency(pricePerToken * tokenQuantity)}</span>
                     </div>
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-gray-600">Your ownership after purchase:</span>
                       <span className="font-medium text-green-600">{ownershipAfterPurchase.toFixed(2)}%</span>
                     </div>
+                    {isPropertyActivated && (
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-2 mt-2">
+                        <p className="text-xs text-blue-700">
+                          <strong>Property Activated:</strong> This property has reached 25% collective ownership. New purchases are at full price.
+                        </p>
+                      </div>
+                    )}
                   </div>
 
                   {/* Validation Message */}
